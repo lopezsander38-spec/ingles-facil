@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inglés fácil: preguntas comunes</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#17202f;--mute:#5b6477;--line:#dde2ee;--brand:#2563eb;--onb:#fff;--ok:#166534;--okb:#dcfce7;--bad:#991b1b;--badb:#fee2e2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1320;--card:#171e2e;--ink:#eef1f8;--mute:#a1abc2;--line:#2a3347;--brand:#6ea0ff;--onb:#0b1020;--ok:#86efac;--okb:#12301f;--bad:#fca5a5;--badb:#3a1616;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1320;--card:#171e2e;--ink:#eef1f8;--mute:#a1abc2;--line:#2a3347;--brand:#6ea0ff;--onb:#0b1020;--ok:#86efac;--okb:#12301f;--bad:#fca5a5;--badb:#3a1616;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 16px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+button.on,.main{background:var(--brand);color:var(--onb);border-color:var(--brand)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chips button{white-space:nowrap}
+.tabs,.row{display:flex;gap:8px}
+.tabs{margin:12px 0}
+.tabs button,.row button{flex:1;border-radius:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0}
+.card h2{font-size:1.5rem;margin:8px 0 14px;line-height:1.25}
+.tag{font-size:.8rem;color:var(--mute)}
+.ghost{border-radius:10px}
+.main{width:100%;border-radius:12px;padding:12px;margin-top:14px}
+.ans{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.es{font-weight:600;margin:0 0 8px}
+.en{margin:0 0 10px;color:var(--mute)}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog div{height:100%;background:var(--brand)}
+.mute{color:var(--mute);font-size:.9rem;margin:6px 0}
+.opt{display:block;width:100%;text-align:left;border-radius:12px;margin:8px 0}
+.opt.ok{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.opt.bad{background:var(--badb);border-color:var(--bad);color:var(--bad)}
+.big{font-size:2.4rem;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Inglés fácil 🗣️</h1>
+<p class="sub">Preguntas comunes con audio y respuestas de ejemplo. Practica un poquito cada día.</p>
+<div class="chips" id="cats"></div>
+<div class="tabs" id="tabs"></div>
+<div id="app"></div>
+</main>
+<script>
+const Q=s=>s.split("|").map(q=>[q]),V=s=>s.split("|").map(p=>p.split("="));
+const DATA=[
+{n:"Saludos",e:"👋",q:[
+["How are you?","¿Cómo estás?","I’m good, thanks. And you?"],
+["What’s up?","¿Qué tal?","Not much. How about you?"],
+["Nice to meet you.","Mucho gusto.","Nice to meet you too."],
+["How’s it going?","¿Cómo te va?","Pretty good, thanks!"],
+["How was your day?","¿Cómo estuvo tu día?","It was great, a little busy."]]},
+{n:"Presentarse",e:"🙋",q:[
+["What’s your name?","¿Cómo te llamas?","My name is Ana."],
+["Where are you from?","¿De dónde eres?","I’m from the Dominican Republic."],
+["How old are you?","¿Cuántos años tienes?","I’m twenty-two years old."],
+["What do you do?","¿A qué te dedicas?","I’m a student."],
+["Do you speak English?","¿Hablas inglés?","A little, I’m still learning."]]},
+{n:"Día a día",e:"🕐",q:[
+["What time is it?","¿Qué hora es?","It’s three o’clock."],
+["Can you help me?","¿Me puedes ayudar?","Sure, what do you need?"],
+["Can you repeat that, please?","¿Puedes repetir eso, por favor?","Sure, no problem."],
+["Where is the bathroom?","¿Dónde está el baño?","It’s down the hall, on the left."],
+["How do you say this in English?","¿Cómo se dice esto en inglés?","You say “table”."]]},
+{n:"Comida y compras",e:"🛍️",q:[
+["What would you like to order?","¿Qué le gustaría ordenar?","I’d like a burger and a water, please."],
+["Can I have the check, please?","¿Me trae la cuenta, por favor?","Of course, I’ll bring it right away."],
+["How much is this?","¿Cuánto cuesta esto?","It’s ten dollars."],
+["Do you accept credit cards?","¿Aceptan tarjetas de crédito?","Yes, we do."],
+["Do you have this in a different size?","¿Lo tienen en otra talla?","Let me check for you."]]},
+{n:"Viajes",e:"✈️",q:[
+["Where is the bus stop?","¿Dónde está la parada de autobús?","It’s two blocks away."],
+["How do I get to the airport?","¿Cómo llego al aeropuerto?","Take the number five bus."],
+["Can you take a photo of us?","¿Nos puedes tomar una foto?","Sure! Smile!"],
+["Is this seat taken?","¿Está ocupado este asiento?","No, go ahead."],
+["What time does it leave?","¿A qué hora sale?","It leaves at eight thirty."]]},
+{n:"Trabajo",e:"💼",q:[
+["Tell me about yourself.","Háblame de ti.","I’m a hard-working student who loves technology."],
+["Why do you want this job?","¿Por qué quieres este trabajo?","I want to learn and gain experience."],
+["Do you have experience?","¿Tienes experiencia?","Not much, but I learn fast."],
+["When can you start?","¿Cuándo puedes empezar?","I can start right away."],
+["What are your strengths?","¿Cuáles son tus fortalezas?","I’m responsible and I work well in a team."]]},
+{n:"Universidad",e:"🎓",q:Q("When did you start college?|What are you studying?|What is your major?|Where do you study?|Which university are you currently attending?|How many classes are you taking this semester?|How many classes did you take last semester?|Mention the subjects from last semester and this semester.|What is the most difficult and the easiest subject you are taking, and why?|What is your favorite subject this semester and why?|What is your least favorite subject and why?|How many credits do you have this semester?|How many credits did you have last semester?|How many credits did you approve last semester?|How many days per week do you go to college? Which ones?|How many subjects do you have left in your career?|How many credits do you have left in your career?|How many semesters do you have approved?|How many semesters do you have left?|How many years until you graduate?|When are you going to finish college?|When is your next semester starting?|Does your college have a summer break?|When does your summer break start?|Have you ever stopped attending university?|How many years have you been studying at the university?|What motivated you to study this career?|Why did you choose this career?|Why do you like your career?|Mention a book from your career.|Have you ever changed your major?|Is this your second career?|Why did you change universities?|When did you finish high school and start college?|May I see your grades, please?|May I see your letter proof?|What do you think about your university?|Why haven’t you finished college yet?|How many subjects do you need to complete your degree?|How will this program complement your university education?|Do you have any documents that prove your enrollment?|How many subjects have you passed?|How many credits have you approved?|How many subjects will you take when you return?|How many credits does your career have?|How many subjects does your career have?|What is your GPA?|Can you talk about your last homework?|What would you like to do when you finish your career?|When will you be back at university?")},
+{n:"Programa SWT",e:"🌴",q:Q("Is this your first time doing the program?|Why are you applying for this program?|Why do you want to do Summer Work and Travel?|Why do you want to go to the United States again?|Tell me three reasons why you want to do it.|What do you think the J-1 Summer Work and Travel program is?|What are you going to do in the United States?|Which state are you going to, and why did you choose that place?|Where will you be working?|What tasks will you be performing?|How did you get this job?|Why did you apply for this job?|Do you have any experience in this position or something similar?|Who is paying for your program?|Who is your sponsor?|Who is your employer?|Who is your manager?|Who is your host manager?|How much will you be paid?|How many hours a week are you going to work?|Do you know the working conditions and the salary you will receive?|Have you been in contact with anyone from your workplace?|How do you plan to finance your stay before your first paycheck?|What is the address of your housing?|What is the zip code of your housing?|How much does your housing cost?|When are you available to come to the USA?|When does your summer vacation begin, and how long is it?|For how long will you stay in the U.S.?|When will you return from the U.S.?|Are you going to stay in the U.S.?|What are you going to do when you finish your program?|Describe what you think your work program will be like every week.|What are your expectations for your work experience?|What do you hope to learn from this experience?|What cultural activities would you like to participate in?|What will you do in your free time in the U.S.?|What do your parents or guardians think about your decision?|How do you plan to apply this experience to your career?|Where do you see yourself in five years?|Do you know that your sponsor must know where you are at all times?|Do you understand that you are not applying for a tourist visa and you are expected to work?|Do you understand that some weeks you may work fewer hours than stated in your contract? How do you feel about that?|Do you understand that this is a cultural exchange program and not a money-making program?|Do you understand that you may only earn enough to pay your expenses? How do you feel about that?|Do you understand that you must read all your program materials before you arrive?")},
+{n:"Empleador",e:"🤝",q:Q("Why do you want to participate in the Summer Work and Travel program?|Why would you like to work with us?|Do you have any experience in customer service?|Tell me about yourself.|What do you like to do in your free time? What are your hobbies?|Have you ever visited or worked in the United States?|Do you have any questions for us about the job or the company?|What experience do you have that makes you a good fit for this role?|How do you stay organized and manage your time effectively?|How would you contribute to a positive and productive work environment?|Can you discuss an accomplishment you are proud of and why?|Why did you choose this position?|Why do you believe you are a good candidate for this role?|Can you describe a situation where you solved a problem at work or school?|Why are you interested in working at our company?|What attracts you to this position?|What are your main strengths and weaknesses?|What skills and experiences make you suitable for this job?|Do you have previous experience in a similar environment?|Which professional achievements do you consider most significant and why?|How do you handle stressful or high-pressure situations?|Can you give an example of a time you had to adapt quickly to an unexpected change?|What do you hope to achieve during your stay with us?|How do you see yourself contributing to our team?|How do you plan to apply what you learn in this job to your future career?|What aspect of American culture interests you the most and why?|How do you plan to handle culture shock or differences in the workplace?|Are you available to work for the entire duration of the program?|Do you have any scheduling restrictions or commitments we should know about?|How do you plan to communicate effectively in English at work?|What steps have you taken to understand the program and its requirements?")},
+{n:"Personales",e:"💬",q:Q("May I have your name, please?|How old are you?|Who do you live with?|What do your parents do for a living?|Do you have any relatives in the U.S.? Who?|Do your parents have a visa?|Have you traveled before? Where and why?|What is your favorite movie or book? Tell me about it.|What is your favorite food?|How do you make it?|What does it have?|What did you have for breakfast this morning?|What did you do last night?|What is your favorite place in the Dominican Republic?|What is your favorite beach in the Dominican Republic?|Do you know your rights? Tell me about them.|What would you do if your employer hit you or did something abusive?|What would you do if the contract is different when you arrive in the U.S.?|What would you do if you had a problem with the justice department?")},
+{n:"Wilberforce",e:"⚖️",q:V("Be paid fairly.=Recibir una paga justa.|Be free from discrimination.=No sufrir discriminación.|Be free from sexual harassment and sexual exploitation.=No sufrir acoso sexual ni explotación sexual.|Have a healthy and safe workplace.=Trabajar en un lugar saludable y seguro.|Request help from union, immigrant, and labor rights groups.=Solicitar ayuda de grupos sindicales, de inmigrantes y de derechos laborales.|Leave an abusive employment situation.=Abandonar una situación laboral abusiva.")},
+{n:"Glosario",e:"📖",q:V("GPA=Índice académico|Letter proof=Constancia de estudio|Job offer / Placement agreement=Contrato|Wilberforce=Derechos|Schedule=Horario|Economy proof / Solvency=Solvencia económica|Summer break=Vacaciones de verano|Could you repeat that, please?=¿Podría repetir eso, por favor?|Can I answer in Spanish?=¿Puedo responder en español?")},
+{n:"Limpieza",e:"🧹",q:V("All-purpose cleaner=Limpiador multiuso|Bathroom disinfectant=Desinfectante para baños|Glass cleaner=Limpiador de vidrios|Toilet bowl cleaner=Limpiador para inodoros|Air freshener (if approved)=Ambientador (si está aprobado)|Microfiber cloths / rags=Paños de microfibra / trapos|Sponges or scrub pads=Esponjas o estropajos|Duster=Plumero|Broom=Escoba|Mop and flat mop=Mopa y mopa plana|Vacuum cleaner=Aspiradora|Disposable gloves=Guantes desechables|Trash bags=Bolsas para basura")},
+{n:"Montaje de cuarto",e:"🛏️",q:V("Regular and decaf coffee=Café regular y descafeinado|Sugar packets=Azúcar|Creamers=Cremas para café|Coffee stirrers=Palitos para mover café|Napkins=Servilletas|Paper coffee cups=Vasos de cartón para café|Glass cups=Vasos de cristal|Water cups=Vasos de agua|Bottled water=Botellas de agua|Ice bag=Bolsa de hielo|Bath towels=Toallas de baño|Hand towels=Toallas de mano|Washcloths=Toallitas|Bath mat=Toalla de piso|Soap=Jabón|Shampoo=Champú|Conditioner=Acondicionador|Body wash / Shower gel=Gel de baño|Lotion=Loción|Toilet paper=Papel de baño|Makeup remover wipes=Toallitas desmaquillantes|Shower cap=Gorro de baño|Tissues (vanity area)=Pañuelos desechables (en el tocador)|Hair dryer=Secadora de cabello|Luggage tags=Etiquetas para maletas|Security information card=Tarjeta de información de seguridad|Notepad=Bloc de notas|Pen=Bolígrafo|Do Not Disturb (DND) sign=Letrero de No Molestar|Breakfast menu=Menú de desayuno|Laundry bag=Bolsa de lavandería|Hangers=Perchas de ropa|TV remote control=Control remoto de TV|Bunk bed controls=Controles de camas (bunk beds)")}
+];
+const ALL=[];
+DATA.forEach(c=>c.q.forEach(x=>ALL.push({id:ALL.length,c:c.n,q:x[0],es:x[1],a:x[2]})));
+let known=new Set(),best=0;
+try{known=new Set(JSON.parse(localStorage.getItem("known")||"[]"));best=+localStorage.getItem("best")||0}catch(e){}
+const save=()=>{try{localStorage.setItem("known",JSON.stringify([...known]))}catch(e){}};
+let cat="Todas",mode="cards",i=0,shown=false,quiz=null;
+const $=s=>document.querySelector(s);
+const pool=()=>cat==="Todas"?ALL:ALL.filter(x=>x.c===cat);
+const shuffle=a=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function startQuiz(){
+  const items=shuffle(pool().filter(x=>x.es)).slice(0,10).map(x=>({x,opts:shuffle([x,...shuffle(ALL.filter(y=>y.es&&y.es!==x.es)).slice(0,3)]).map(o=>o.es)}));
+  quiz={items,n:0,score:0,pick:null};
+}
+function cards(){
+  const p=pool();if(i>=p.length)i=0;
+  const x=p[i],k=known.has(x.id),d=p.filter(y=>known.has(y.id)).length;
+  return `<div class="prog"><div style="width:${d/p.length*100}%"></div></div>
+<p class="mute">${d} de ${p.length} aprendidas · tarjeta ${i+1} de ${p.length}</p>
+<div class="card"><span class="tag">${x.c}</span><h2>${x.q}</h2>
+<button class="ghost" data-a="say" data-v="q">🔊 Escuchar</button>
+${!x.es?`<p class="mute">Escúchala y practica tu respuesta en voz alta.</p>`:shown?`<div class="ans"><p class="es">${x.es}</p>${x.a?`<p class="en">Ejemplo: ${x.a}</p><button class="ghost" data-a="say" data-v="a">🔊 Escuchar respuesta</button>`:""}</div>`:`<button class="main" data-a="flip">Ver respuesta</button>`}
+</div>
+<div class="row"><button data-a="prev">← Anterior</button><button data-a="know" class="${k?"on":""}">${k?"✓ Aprendida":"Ya me la sé"}</button><button data-a="next">Siguiente →</button></div>`;
+}
+function quizView(){
+  if(!quiz)startQuiz();
+  const q=quiz,len=q.items.length;
+  if(!len)return `<div class="card"><p>Este tema no tiene quiz todavía. Usa las tarjetas o escoge otro tema.</p></div>`;
+  if(q.n>=len){
+    const pct=Math.round(q.score/len*100);
+    if(pct>best){best=pct;try{localStorage.setItem("best",best)}catch(e){}}
+    return `<div class="card"><p class="big">${pct>=70?"🎉":"💪"}</p><h2>${q.score} de ${len}</h2>
+<p>${pct>=70?"¡Bien hecho! Sigue así.":"Vas bien. Repasa las tarjetas e inténtalo otra vez."}</p>
+<button class="main" data-a="start">Otra vez</button></div><p class="mute">Tu mejor resultado: ${best}%</p>`;
+  }
+  const it=q.items[q.n],done=q.pick!==null;
+  const opts=it.opts.map((o,k)=>{let c="opt";if(done){if(o===it.x.es)c+=" ok";else if(k===q.pick)c+=" bad"}return `<button class="${c}" data-a="opt" data-v="${k}">${o}</button>`}).join("");
+  return `<p class="mute">Pregunta ${q.n+1} de ${len} · ¿Qué significa?</p>
+<div class="card"><h2>${it.x.q}</h2><button class="ghost" data-a="sayq">🔊 Escuchar</button></div>${opts}
+${done?`<p class="en">Respuesta de ejemplo: ${it.x.a}</p><button class="main" data-a="qnext">${q.n+1===len?"Ver resultado":"Siguiente"}</button>`:""}`;
+}
+function render(){
+  $("#cats").innerHTML=["Todas",...DATA.map(c=>c.n)].map(n=>{const c=DATA.find(d=>d.n===n);return `<button class="${n===cat?"on":""}" data-a="cat" data-v="${n}">${c?c.e+" ":""}${n}</button>`}).join("");
+  $("#tabs").innerHTML=[["cards","🃏 Tarjetas"],["quiz","📝 Quiz"]].map(t=>`<button class="${t[0]===mode?"on":""}" data-a="mode" data-v="${t[0]}">${t[1]}</button>`).join("");
+  $("#app").innerHTML=mode==="cards"?cards():quizView();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v,p=pool(),x=p[i];
+  if(a==="cat"){cat=v;i=0;shown=false;quiz=null}
+  else if(a==="mode"){mode=v;quiz=null;shown=false}
+  else if(a==="flip")shown=true;
+  else if(a==="next"){i=(i+1)%p.length;shown=false}
+  else if(a==="prev"){i=(i-1+p.length)%p.length;shown=false}
+  else if(a==="know"){known.has(x.id)?known.delete(x.id):known.add(x.id);save()}
+  else if(a==="say"){say(v==="q"?x.q:x.a);return}
+  else if(a==="sayq"){say(quiz.items[quiz.n].x.q);return}
+  else if(a==="start")startQuiz();
+  else if(a==="opt"){if(quiz.pick!==null)return;quiz.pick=+v;if(quiz.items[quiz.n].opts[+v]===quiz.items[quiz.n].x.es)quiz.score++}
+  else if(a==="qnext"){quiz.n++;quiz.pick=null}
+  render();
+});
+render();
+</script>
+</body>
+</html>
